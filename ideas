@@ -1,0 +1,67 @@
+    1. ¿Qué elementos intervienen en el problema?
+- Mapa 50x50
+- Centros de Rescate (C) en bordes mapa
+- Helicópteros (H): 
+    * Capacidad: Max 15 personas
+    * Velocidad: 100 km/h
+    * Tiempo de carga: 1 min/persona (Prioridad 2) o 2 min/persona (Prioridad 1)
+    * Tiempo recarga: 10 min de espera en el centro tras cada salida
+- Grupos (G): 
+    * Tamaño: 1 a 12 personas
+    * Prioridad: 1 (urgente) o 2
+    * Posicion: Coordenadas (x, y)
+
+    2. ¿Cuál es el espacio de búsqueda?
+Es el conjunto de todas las posibles configuraciones completas de 
+rescate. Te mueves de una solución completa a otra solución completa 
+que sea un poco mejor (o "vecina").
+
+    3. ¿Qué tamaño tiene el espacio de búsqueda?
+el espacio de búsqueda es el conjunto de TODAS las 
+combinaciones posibles de planes de rescate correctos
+Numero muy alto seguramente
+
+    4. ¿Qué es un estado inicial?
+Se podria asignar grupos al primer helicóptero disponible por cerca, 
+sin optimizar tiempos, hasta que todos estén rescatados.
+
+    5. ¿Qué condiciones cumple un estado final?
+Es un estado donde, por mucho que 
+apliques los operadores de modificación, ya no logras reducir más el 
+tiempo total o mejorar la prioridad.
+
+    6. ¿Qué operadores permiten modificar los estados?
+- SWAP: Coger el Grupo A del Viaje 1 y el Grupo B del Viaje 2 
+  e intercambiarlos entre helicópteros.
+- REORDER: Cambiar el orden de recogida de los grupos dentro 
+  de un mismo viaje para acortar la distancia.
+- MOVE: Pasar un grupo de un helicóptero saturado a otro que 
+  tenga hueco.
+
+    7. ¿Qué factor de ramificación tienen los operadores de cambio de estado?
+- SWAP:
+   Eliges dos grupos (g1, g2) de cualquier viaje y los intercambias.
+   Ramificación: Combinaciones de G tomados de 2 en 2 -> G * (G-1) / 2.
+
+- REORDER:
+   Cambias el orden de los grupos dentro de un solo viaje.
+   Ramificación: Muy bajo, ya que cada viaje suele tener pocos grupos 
+
+- MOVE:
+   Mueves un grupo de un viaje a otro viaje diferente.
+   Ramificación: G grupos * (Número de viajes - 1).
+
+-----------------------------------------------------
+
+A. CLASE SOLUCION (El "Estado")
+   - asignaciones: Un map donde la clave es el Helicóptero
+     y el valor es una Lista de 'Viajes'.
+   - coste_total: double (El valor que quieres minimizar).
+   - penalizacion_prioridad?
+
+B. CLASE VIAJE
+   - grupos: Lista de Grupos asignados (máximo 15 personas en total).
+   - id_centro: int (Desde dónde sale y a dónde vuelve).
+   - tiempo_vuelo: double (Calculado tras sumar distancias y cargas).
+
+C. OPERADORES
