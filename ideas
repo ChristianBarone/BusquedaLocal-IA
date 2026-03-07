@@ -64,4 +64,86 @@ B. CLASE VIAJE
    - id_centro: int (Desde dónde sale y a dónde vuelve).
    - tiempo_vuelo: double (Calculado tras sumar distancias y cargas).
 
+
 C. OPERADORES
+
+
+CHRISTIAN:
+
+Elementos del problema
+
+- Mapa 50x50
+- Centros de Rescate (C) en bordes mapa
+- Helicópteros (H): 
+    * Capacidad: Max 15 personas
+    * Velocidad: 100 km/h
+    * Tiempo de carga: 1 min/persona (Prioridad 2) o 2 min/persona (Prioridad 1)
+    * Tiempo recarga: 10 min de espera en el centro tras cada salida
+    * Máximo 3 grupos por viaje
+- Grupos (G): 
+    * Tamaño: 1 a 12 personas
+    * Prioridad: 1 (urgente) o 2
+    * Posicion: Coordenadas (x, y)
+
+Representación del estado solución
+
+- No cuentan como representación:
+    * Matriz de distancias grupo-grupo precargadas (GxG)
+    * Matriz de distancias centro-grupo precargadas (CxG)
+- Variables estáticas: se precargan antes de comenzar el problema, valores que no cambian
+    * C, H y G vienen como parámetro (revisar)
+    * Array de coord. de grupos de tamaño G (O(G))
+    * Array de coord. de centros de tamaño C (O(C))
+- Estado solución: se modifica con los operadores
+    * clase viaje:
+	+ numero de helicóptero
+	+ centro al que pertenece
+	+ numero de grupos que ha recogido
+	+ lista de grupos recogidos (tamaño 3 constante para no usar memoria dinámica)
+    * clase solución:
+	+ lista de viajes
+
+Tamaño de clase solución = tamaño clase viaje * numero de viajes máximo
+El número de viajes máximo es igual al número de grupos (1 grupo por viaje) y el tamaño de la clase son x bytes (no escalan con el tamaño de los parámetros)
+Tamaño de clase solución = O(x*G) = O(G)
+
+    * para facilitar las operaciones que haremos con los operadores, tendremos un array que mapea cada grupo con el viaje asignado (posición = grupo, valor = viaje) (O(G))
+
+TAMAÑO TOTAL = O(3*G + C) = O(G+C)
+
+Generadores de soluciones iniciales:
+1)
+Para cada helicóptero:
+- check si el grupo más cercano a su centro ya pertenece a un helicóptero
+    * si no, asignar a viaje el helicóptero
+Si faltan grupos, repetir el proceso con nuevo viaje para cada helicóptero
+
+Calidad de solución: mala
+Coste por viaje: O(G)
+Número máximo de viajes: G
+COSTE DE GENERACIÓN: O(G) * G = O(G^2)
+
+2) 
+Para cada helicóptero:
+- check si el grupo más cercano a su centro ya pertenece a un helicóptero
+    * si no, asignar a viaje el helicóptero
+- check si el siguiente grupo más cercano a la nueva posición ya pertenece a un helicóptero o si capacidad >= 15 recogiéndolos
+    * si no, asignar a viaje el helicóptero
+    * ejecutar esto dos veces
+Si faltan grupos, repetir el proceso con nuevo viaje para cada helicóptero
+
+Calidad de solución: media/alta
+Coste por viaje: O(3*G) = O(G)
+Número máximo de viajes (suponiendo cada viaje tiene solo 1 grupo): G
+COSTE DE GENERACIÓN: O(G) * G = O(G^2)
+
+3)
+Mismo que el 2) pero separando los grupos de prioridad 1 y 2 y ejecutando el algoritmo primero para todos los grupos con prioridad (nos servirá para el criterio de solución 2)
+
+
+Posibles operadores:
+- Mover grupo a viaje
+- Intercambiar grupos
+- Fusionar viajes
+- Dividir viajes
+- Cambiar orden de grupo en viaje?
