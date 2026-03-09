@@ -1,34 +1,61 @@
+===================================================================================
+--------- Preguntas  --------------------------------------------------------------
+===================================================================================
+
     1. ¿Qué elementos intervienen en el problema?
 - Mapa 50x50
 - Centros de Rescate (C) en bordes mapa
+
+    * Posición
+    * Cuántos helicópteros tienen
 - Helicópteros (H): 
     * Capacidad: Max 15 personas
     * Velocidad: 100 km/h
     * Tiempo de carga: 1 min/persona (Prioridad 2) o 2 min/persona (Prioridad 1)
     * Tiempo recarga: 10 min de espera en el centro tras cada salida
+
+    * Máximo 3 grupos por viaje
 - Grupos (G): 
     * Tamaño: 1 a 12 personas
     * Prioridad: 1 (urgente) o 2
     * Posicion: Coordenadas (x, y)
+
+    * Cantidad
+
 
     2. ¿Cuál es el espacio de búsqueda?
 Es el conjunto de todas las posibles configuraciones completas de 
 rescate. Te mueves de una solución completa a otra solución completa 
 que sea un poco mejor (o "vecina").
 
+
     3. ¿Qué tamaño tiene el espacio de búsqueda?
 el espacio de búsqueda es el conjunto de TODAS las 
-combinaciones posibles de planes de rescate correctos
-Numero muy alto seguramente
+combinaciones posibles de planes de rescate correctos.
+Numero muy alto seguramente.
+
+Posible fórmula (como se escribiría el Latex, creo):
+$\sum_{x1=1}^{h-g} (\binom{h}{x1} \sum_{x2=1}^{h-x1-(g-1)}(\binom{h}{x2}
+\sum_{x3=1}^{h-x1-x2-(g-2)} \binom{h}{x3} \prod_{i=1}^{h-1} 2^{x_i}))$
+donde h = #helicópteros, g = #grupos y realmente tendríamos h-1 x_i.
+Esta fórmula representa todas las posibles formas de repartir los grupos
+entre los helicópteros con cada repartición multiplicada por las diferentes
+maneras que tiene cada helicóptero de recoger a los que tiene asignados.
+
 
     4. ¿Qué es un estado inicial?
 Se podria asignar grupos al primer helicóptero disponible por cerca, 
 sin optimizar tiempos, hasta que todos estén rescatados.
 
+
     5. ¿Qué condiciones cumple un estado final?
-Es un estado donde, por mucho que 
-apliques los operadores de modificación, ya no logras reducir más el 
+Es un estado donde, por mucho que apliques los operadores de modificación, ya no logras reducir más el 
 tiempo total o mejorar la prioridad.
+
+Alternativa Pau:
+Es un estado el cual el algorismo de búsqueda ha dictaminado que es el más óptimo.
+No necesáriamente tiene que ser el primer más óptimo que se encuentra, en Simulated Anealing.
+
 
     6. ¿Qué operadores permiten modificar los estados?
 - SWAP: Coger el Grupo A del Viaje 1 y el Grupo B del Viaje 2 
@@ -37,6 +64,25 @@ tiempo total o mejorar la prioridad.
   de un mismo viaje para acortar la distancia.
 - MOVE: Pasar un grupo de un helicóptero saturado a otro que 
   tenga hueco.
+
+Alternativa Pau:
+- REORDER2: Cambiar el orden de recogida de los grupos dentro de la ruta de
+  un helicóptero. Puede ser un intercanvio entre salidas (en cuyo caso tendríamos que
+  considerar si hay que añadir un viaje al centro del helicóptero) o dentro
+  de una misma salida.
+- CHANGE: Canviar un grupo de salida del mismo helicóptero. Puede ser añadido
+  en qualquier posición del nuevo grupo.
+- MOVE2: (ns si es lo mismo que el otro MOVE, ya que no entiendo la parte de
+  helicóptero saturado) Reasignar un grupo de un helicóptero a otro. Puede ser
+  asignado a qualquier punto dentro de la ruta del último
+
+Alternativa Christian:
+- Mover grupo a viaje
+- Intercambiar grupos
+- Fusionar viajes
+- Dividir viajes
+- Cambiar orden de grupo en viaje?
+
 
     7. ¿Qué factor de ramificación tienen los operadores de cambio de estado?
 - SWAP:
@@ -51,7 +97,28 @@ tiempo total o mejorar la prioridad.
    Mueves un grupo de un viaje a otro viaje diferente.
    Ramificación: G grupos * (Número de viajes - 1).
 
------------------------------------------------------
+Alternativa Pau:
+gai = grupos asignados al i-éssimo helicóptero
+- REORDER2:
+   Puedes elegir qualquier pareja de grupos e intercanviarlos =>
+   $\sum_{i=1}^{g} \sum_{j=1}^{gai} j = O(\sum_{i=1}^{g} gai^2) = O(g^2)$
+   En el mejor de los casos, si todos los helicópteros tienen la misma
+   cantidad de grupos asignados, el factor se reduce a
+   $h*\frac{(g/h)*(g/h)+1}{2} = O(\frac{g^2}{h}+h)$
+- CHANGE:
+   $O(g)$ porque en cada salida se pueden recoger un máximo de 3 grupos
+- MOVE2:
+   $\sum_{i=1}^{g} gai*(g-gai)$ que, en caso peor, cuando los grupos
+   están repartidos equitativamente, es $O((\frac{g^2}{h}-\frac{g^2}{h^2})^2) =
+   O(\frac{g^4}{h^2})
+
+
+
+===================================================================================
+--------- Representaciones --------------------------------------------------------
+===================================================================================
+
+Abraham:
 
 A. CLASE SOLUCION (El "Estado")
    - asignaciones: Un map donde la clave es el Helicóptero
@@ -64,28 +131,10 @@ B. CLASE VIAJE
    - id_centro: int (Desde dónde sale y a dónde vuelve).
    - tiempo_vuelo: double (Calculado tras sumar distancias y cargas).
 
-
 C. OPERADORES
 
 
-CHRISTIAN:
-
-Elementos del problema
-
-- Mapa 50x50
-- Centros de Rescate (C) en bordes mapa
-- Helicópteros (H): 
-    * Capacidad: Max 15 personas
-    * Velocidad: 100 km/h
-    * Tiempo de carga: 1 min/persona (Prioridad 2) o 2 min/persona (Prioridad 1)
-    * Tiempo recarga: 10 min de espera en el centro tras cada salida
-    * Máximo 3 grupos por viaje
-- Grupos (G): 
-    * Tamaño: 1 a 12 personas
-    * Prioridad: 1 (urgente) o 2
-    * Posicion: Coordenadas (x, y)
-
-Representación del estado solución
+Christian:
 
 - No cuentan como representación:
     * Matriz de distancias grupo-grupo precargadas (GxG)
@@ -111,7 +160,52 @@ Tamaño de clase solución = O(x*G) = O(G)
 
 TAMAÑO TOTAL = O(3*G + C) = O(G+C)
 
-Generadores de soluciones iniciales:
+
+Pau:
+Cas 1:
+Tenim 2 vectors, un per als grups i un altre pels helicòpters.
+El 1r (vecG) conté els grups endreçats per ordre de recollida separats per viatges, és a dir, que estaran
+primer tots els de l'helicòpter 1 endreçats en l'ordre que els recull i cada viatge
+separat de l'altre per un separador (pot ser o un Double marcant el temps total de viatge
+o senzillament un -1, i així podem fer le vector de ints, no de Obj).
+El 2n (vecH) conté, per cada helicòpter, fins a quin índex de vecG recullen ells.
+A més a més, com a la proposta del Christian, tindríem estructures estàtiques per a consultar
+la informació referent a les distàncies i tal.
+Exemple: vecG = [1,2,#,8,4,3,#,6,5,#,7] on # marca les separacions, que podríem fer que quan
+	      				es canvia d'heli no calgui separador
+         vecH = [6,10] -> l'heli 1 fa els 1rs 2 viatges i l'heli 2 la resta
+
+Espai: 2g*log(g) -> vecG ocupa log(g)*(2g-h) (si no posem separadors entre els viatges de
+       		       diferents helis), vecH ocupa log(g)*h
+
+Temps operar:
+- REORDER2: O(g + h) perquè potser hem d'afegir un separador i per tant també un separador
+  i moure tots els elements posteriors. A més a més hem de modificar els índexs de vecH.
+- CHANGE: O(g + h) perquè probablement haurem d'eliminiar un separador i moure tota la
+  resta d'elements. A més a més hem de modificar els índexs de vecH.
+- MOVE2: O(g + h) pel mateix motiu que abans.
+
+Temps càlcul heurística:
+  O(g) -> només cal recórrer vecG
+
+
+Cas 2:
+Afegir una modificació a vecH. Ara en comptes de guardar un sol valor per índex en guardem
+dos: índex dels viatges que fa fins que tots els grups de prioritat 1 han sigut recollits
+i l'índex dels altres (com abans, l'índex que es guarden és el del darrer grup que recull
+l'helicòpter)
+Exemple: vecG = [1,2,3,#,4,5,  6,7,#,8,#,9,10,  11,12,#,13,14,  15]
+	        // He afegit espais per a marcar un canvi d'heli, car no cal separador
+	 vecH = [<5,17>,<12,18>]
+
+Costos iguals que per a cas1
+
+
+
+===================================================================================
+--------- Generadores de soluciones iniciales -------------------------------------
+===================================================================================
+
 1)
 Para cada helicóptero:
 - check si el grupo más cercano a su centro ya pertenece a un helicóptero
@@ -139,11 +233,3 @@ COSTE DE GENERACIÓN: O(G) * G = O(G^2)
 
 3)
 Mismo que el 2) pero separando los grupos de prioridad 1 y 2 y ejecutando el algoritmo primero para todos los grupos con prioridad (nos servirá para el criterio de solución 2)
-
-
-Posibles operadores:
-- Mover grupo a viaje
-- Intercambiar grupos
-- Fusionar viajes
-- Dividir viajes
-- Cambiar orden de grupo en viaje?
