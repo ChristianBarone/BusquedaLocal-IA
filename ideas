@@ -129,7 +129,7 @@ Abraham:
 
 A. CLASE SOLUCION
    - asignaciones: un array de helicopteros con una list de viajes dentro de cada una
-   Se tiene que guardar el tiempo actual de cada helicoptero: Suma viajes + 10
+        Se tiene que guardar el tiempo actual de cada helicoptero: Suma viajes + 10
    - coste_total: double. 
    - penalizacion_prioridad?
 
