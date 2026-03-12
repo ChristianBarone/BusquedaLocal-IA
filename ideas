@@ -8,6 +8,7 @@
 
     * Posición
     * Cuántos helicópteros tienen
+
 - Helicópteros (H): 
     * Capacidad: Max 15 personas
     * Velocidad: 100 km/h
@@ -15,6 +16,7 @@
     * Tiempo recarga: 10 min de espera en el centro tras cada salida
 
     * Máximo 3 grupos por viaje
+
 - Grupos (G): 
     * Tamaño: 1 a 12 personas
     * Prioridad: 1 (urgente) o 2
@@ -32,7 +34,7 @@ que sea un poco mejor (o "vecina").
     3. ¿Qué tamaño tiene el espacio de búsqueda?
 el espacio de búsqueda es el conjunto de TODAS las 
 combinaciones posibles de planes de rescate correctos.
-Numero muy alto seguramente.
+
 
 Posible fórmula (como se escribiría el Latex, creo):
 $\sum_{x1=1}^{h-g} (\binom{h}{x1} \sum_{x2=1}^{h-x1-(g-1)}(\binom{h}{x2}
@@ -127,10 +129,9 @@ Abraham:
 
 A. CLASE SOLUCION
    - asignaciones: un array de helicopteros con una list de viajes dentro de cada una
-   Se tiene que guardar el tiempo actual del helicoptero: Suma viajes + 10
+   Se tiene que guardar el tiempo actual de cada helicoptero: Suma viajes + 10
    - coste_total: double. 
    - penalizacion_prioridad?
-   Se deberia guardar el tiempo actual de la simulacion
 
 B. CLASE VIAJE
    - grupos: Lista de Grupos asignados (máximo 15 personas en total).
