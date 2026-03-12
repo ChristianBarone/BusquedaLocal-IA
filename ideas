@@ -45,7 +45,8 @@ maneras que tiene cada helicóptero de recoger a los que tiene asignados.
 
     4. ¿Qué es un estado inicial?
 Se podria asignar grupos al primer helicóptero disponible por cerca, 
-sin optimizar tiempos, hasta que todos estén rescatados.
+sin optimizar tiempos, hasta que todos estén rescatados
+Habría que introducir un elemento random
 
 
     5. ¿Qué condiciones cumple un estado final?
@@ -58,10 +59,12 @@ No necesáriamente tiene que ser el primer más óptimo que se encuentra, en Sim
 
 
     6. ¿Qué operadores permiten modificar los estados?
+
+Abraham:
 - SWAP: Coger el Grupo A del Viaje 1 y el Grupo B del Viaje 2 
   e intercambiarlos entre helicópteros.
 - REORDER: Cambiar el orden de recogida de los grupos dentro 
-  de un mismo viaje para acortar la distancia.
+  de un mismo viaje
 - MOVE: Pasar un grupo de un helicóptero saturado a otro que 
   tenga hueco.
 
@@ -87,15 +90,17 @@ Alternativa Christian:
     7. ¿Qué factor de ramificación tienen los operadores de cambio de estado?
 - SWAP:
    Eliges dos grupos (g1, g2) de cualquier viaje y los intercambias.
-   Ramificación: Combinaciones de G tomados de 2 en 2 -> G * (G-1) / 2.
+   Ramificación: Combinaciones de G tomados de 2 en 2 -> G * (G-1) / 2 = $O(g^2)$
+
+- MOVE:
+   Mueves un grupo de un viaje a otro viaje diferente.
+   Ramificación: G grupos * (Número de viajes - 1) = $O(G \times V)$
 
 - REORDER:
    Cambias el orden de los grupos dentro de un solo viaje.
    Ramificación: Muy bajo, ya que cada viaje suele tener pocos grupos 
-
-- MOVE:
-   Mueves un grupo de un viaje a otro viaje diferente.
-   Ramificación: G grupos * (Número de viajes - 1).
+   Como son solo 3 viajes max, se podria hacer que se calcule el orden correcto sin ramificación
+   Cada vez que se hace un cambio a un viaje, se recalcula su orden ideal
 
 Alternativa Pau:
 gai = grupos asignados al i-éssimo helicóptero
@@ -120,18 +125,17 @@ gai = grupos asignados al i-éssimo helicóptero
 
 Abraham:
 
-A. CLASE SOLUCION (El "Estado")
-   - asignaciones: Un map donde la clave es el Helicóptero
-     y el valor es una Lista de 'Viajes'.
-   - coste_total: double (El valor que quieres minimizar).
+A. CLASE SOLUCION
+   - asignaciones: un array de helicopteros con una list de viajes dentro de cada una
+   Se tiene que guardar el tiempo actual del helicoptero: Suma viajes + 10
+   - coste_total: double. 
    - penalizacion_prioridad?
+   Se deberia guardar el tiempo actual de la simulacion
 
 B. CLASE VIAJE
    - grupos: Lista de Grupos asignados (máximo 15 personas en total).
    - id_centro: int (Desde dónde sale y a dónde vuelve).
    - tiempo_vuelo: double (Calculado tras sumar distancias y cargas).
-
-C. OPERADORES
 
 
 Christian:
