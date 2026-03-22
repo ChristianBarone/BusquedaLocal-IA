@@ -1,0 +1,10 @@
+{
+    "java.project.sourcePaths": [
+        ".",
+        "src"
+    ],
+    "java.project.referencedLibraries": [
+        "Desastres.jar",
+        "AIMA.jar"
+    ]
+}

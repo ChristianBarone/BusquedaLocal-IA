@@ -4,8 +4,7 @@ import IA.Desastres.Centro;
 import IA.Desastres.Grupo;
 import IA.Desastres.Grupos;
 import IA.Desastres.Centros;
-import classes.Helicopter;
-import classes.Viatge;
+
 
 import java.util.ArrayList;
 import java.util.Arrays;
