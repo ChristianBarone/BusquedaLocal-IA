@@ -64,31 +64,25 @@ public class Viatge {
             this.tempsViatge = 0.0;
             return;
         }
-
         double temps = 0.0;
 
-        // Sortida des del centre base
         int actualX = centreBase.getCoordX();
         int actualY = centreBase.getCoordY();
 
         for (Grupo g : grups) {
-            // Càlcul de la distància euclidiana
-            double distancia = Math.sqrt(Math.pow(actualX - g.getCoordX(), 2) + Math.pow(actualY - g.getCoordY(), 2));
+            double distancia = calcularDistancia(actualX, actualY, g.getCoordX(), g.getCoordY());
+
+            // L'helicòpter va a 100 km/h (distancia * 0.6 per passar a minuts)
             temps += distancia * 0.6;
 
             // Temps d'embarcament segons prioritat
-            if (g.getPrioridad() == 1) {
-                temps += g.getNPersonas() * 2.0;
-            } else {
-                temps += g.getNPersonas() * 1.0;
-            }
+            if (g.getPrioridad() == 1) temps += g.getNPersonas() * 2.0; // 2 minuts per persona ferida
+            else temps += g.getNPersonas() * 1.0; // 1 minut per persona normal
 
-            actualX = g.getCoordX();
-            actualY = g.getCoordY();
+            actualX = g.getCoordX(); actualY = g.getCoordY();
         }
 
-        // Tornada al centre base
-        double distanciaTornada = Math.sqrt(Math.pow(actualX - centreBase.getCoordX(), 2) + Math.pow(actualY - centreBase.getCoordY(), 2));
+        double distanciaTornada = calcularDistancia(actualX, actualY, centreBase.getCoordX(), centreBase.getCoordY());
         temps += distanciaTornada * 0.6;
 
         this.tempsViatge = temps;
@@ -100,4 +94,10 @@ public class Viatge {
     public List<Grupo> getGrups() { return grups; }
     public int getNumGrups() { return grups.size(); }
     public boolean isBuit() { return grups.isEmpty(); }
+
+    // -- AUXILIARAS --
+
+    private double calcularDistancia(int x1, int y1, int x2, int y2) {
+        return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
+    }
 }
