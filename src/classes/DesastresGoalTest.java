@@ -2,6 +2,9 @@ package classes;
 
 import aima.search.framework.GoalTest;
 
-public class DesastresGoalTest {
+public class DesastresGoalTest implements GoalTest {
+    public boolean isGoalState(Object state) {
+        return false;
+    }
 
 }
