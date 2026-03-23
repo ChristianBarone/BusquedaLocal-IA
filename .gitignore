@@ -1,0 +1,12 @@
+*.jar
+!/jar/*
+*.class
+*.json
+*.txt
+!requirements.txt
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
