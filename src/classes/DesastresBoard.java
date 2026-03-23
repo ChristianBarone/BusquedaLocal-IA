@@ -13,35 +13,41 @@ import java.util.Locale;
 
 public class DesastresBoard {
 
+    // identificadores tipo de solución    
     public static final int SOL_RANDOM   = 1;
     public static final int SOL_ORDENADA = 2;
     public static final int SOL_GREEDY   = 3;
 
+    // estructuras de centros, grupos, y el numero de helicópteros
     private static Centros centros;
     private static Grupos  grupos;
     private static int     numHelicopteros;
 
+    // lista de los helicópteros
     private List<Helicopter> helicopters;
-    private int[] grupoAHeli;
-    private int[] grupoAViatge;
-    private int[] grupoAPos;
+    private int[] grupoAHeli; // Asigna los grupos a helicópteros
+    private int[] grupoAViatge; // Asigna cada grupo a un orden de viaje
+    private int[] grupoAPos; // Asigna cada grupo a una posición
 
     public DesastresBoard(int nGrupos, int nCentros, int nHelisPorCentro, int seed) {
         this(nGrupos, nCentros, nHelisPorCentro, seed, SOL_GREEDY);
     }
 
+    // constructor Board
     public DesastresBoard(int nGrupos, int nCentros, int nHelisPorCentro, int seed, int tipoSolucion) {
+        // genera seed para orden random
         if (seed == -1) seed = (int)(Math.random() * Integer.MAX_VALUE);
 
+        // listas de centros y grupos con parámetros dados
         centros = new Centros(nCentros, nHelisPorCentro, seed);
         grupos  = new Grupos(nGrupos, seed);
 
-        // Centro.getNHelicopteros() según javadoc [file:8]
         numHelicopteros = 0;
+        //suma todos los helicópteros disponibles en cada centro para tener el numero final de helicopteros
         for (int c = 0; c < centros.size(); c++)
             numHelicopteros += centros.get(c).getNHelicopteros();
 
-        // Centros y Grupos extienden ArrayList, se accede con .get(i) [file:7][file:10]
+        // Inicializa array de helicópteros y rellena con los helicópteros disponibles
         helicopters = new ArrayList<>(numHelicopteros);
         for (int c = 0; c < centros.size(); c++) {
             Centro centro = centros.get(c);
@@ -49,10 +55,12 @@ public class DesastresBoard {
                 helicopters.add(new Helicopter(centro));
         }
 
+        // numero de grupos
         int nG = grupos.size();
-        grupoAHeli   = new int[nG];
+        grupoAHeli   = new int[nG]; 
         grupoAViatge = new int[nG];
         grupoAPos    = new int[nG];
+        // vectores no inicializados
         Arrays.fill(grupoAHeli,   -1);
         Arrays.fill(grupoAViatge, -1);
         Arrays.fill(grupoAPos,    -1);
@@ -60,6 +68,7 @@ public class DesastresBoard {
         generarSolucionInicial(tipoSolucion);
     }
 
+    // copia una board ya existente
     public DesastresBoard(DesastresBoard other) {
         this.grupoAHeli   = other.grupoAHeli.clone();
         this.grupoAViatge = other.grupoAViatge.clone();
@@ -69,7 +78,8 @@ public class DesastresBoard {
         for (Helicopter h : other.helicopters)
             this.helicopters.add(new Helicopter(h));
     }
-
+    
+    // copia la instancia de la board padre
     public DesastresBoard copy() { return new DesastresBoard(this); }
 
     private void generarSolucionInicial(int opt) {
@@ -80,11 +90,13 @@ public class DesastresBoard {
         }
     }
 
+    /* Genera una solución con un orden random: genera una ordenación random de los grupos, y cada grupo resultante
+    de la ordenación, se asigna un helicóptero en orden random
+     */
     private void generarSolucionRandom() {
         List<Integer> orden = new ArrayList<>();
         for (int i = 0; i < grupos.size(); i++) orden.add(i);
         fisherYates(orden);
-
         for (int idG : orden) {
             List<Integer> hOrder = new ArrayList<>();
             for (int h = 0; h < numHelicopteros; h++) hOrder.add(h);
@@ -95,6 +107,8 @@ public class DesastresBoard {
         }
     }
 
+    /* Genera una solución ordenada  
+     */
     private void generarSolucionOrdenada() {
         int heliActual = 0;
         for (int idG = 0; idG < grupos.size(); idG++) {
@@ -111,7 +125,7 @@ public class DesastresBoard {
     private void generarSolucionGreedy() {
         List<Integer> orden = new ArrayList<>();
         for (int i = 0; i < grupos.size(); i++) orden.add(i);
-        // grupos.get(i) según javadoc — Grupos extiende ArrayList [file:10]
+        // grupos.get(i) según javadoc — Grupos extiende ArrayList 
         orden.sort((a, b) -> Integer.compare(
             grupos.get(a).getPrioridad(),
             grupos.get(b).getPrioridad()));
@@ -374,6 +388,9 @@ public class DesastresBoard {
         return -1;
     }
 
+    /* Algoritmo Fisher-Yates: aleatoriza el orden de una lista 
+    en tiempo lineal
+     */
     private void fisherYates(List<Integer> list) {
         for (int i = list.size() - 1; i > 0; i--) {
             int j   = (int)(Math.random() * (i + 1));
