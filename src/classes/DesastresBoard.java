@@ -5,7 +5,6 @@ import IA.Desastres.Grupo;
 import IA.Desastres.Grupos;
 import IA.Desastres.Centros;
 
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -13,41 +12,33 @@ import java.util.Locale;
 
 public class DesastresBoard {
 
-    // identificadores tipo de solución    
     public static final int SOL_RANDOM   = 1;
     public static final int SOL_ORDENADA = 2;
     public static final int SOL_GREEDY   = 3;
 
-    // estructuras de centros, grupos, y el numero de helicópteros
     private static Centros centros;
     private static Grupos  grupos;
     private static int     numHelicopteros;
 
-    // lista de los helicópteros
     private List<Helicopter> helicopters;
-    private int[] grupoAHeli; // Asigna los grupos a helicópteros
-    private int[] grupoAViatge; // Asigna cada grupo a un orden de viaje
-    private int[] grupoAPos; // Asigna cada grupo a una posición
+    private int[] grupoAHeli;
+    private int[] grupoAViatge;
+    private int[] grupoAPos;
 
     public DesastresBoard(int nGrupos, int nCentros, int nHelisPorCentro, int seed) {
         this(nGrupos, nCentros, nHelisPorCentro, seed, SOL_GREEDY);
     }
 
-    // constructor Board
     public DesastresBoard(int nGrupos, int nCentros, int nHelisPorCentro, int seed, int tipoSolucion) {
-        // genera seed para orden random
         if (seed == -1) seed = (int)(Math.random() * Integer.MAX_VALUE);
 
-        // listas de centros y grupos con parámetros dados
         centros = new Centros(nCentros, nHelisPorCentro, seed);
         grupos  = new Grupos(nGrupos, seed);
 
         numHelicopteros = 0;
-        //suma todos los helicópteros disponibles en cada centro para tener el numero final de helicopteros
         for (int c = 0; c < centros.size(); c++)
             numHelicopteros += centros.get(c).getNHelicopteros();
 
-        // Inicializa array de helicópteros y rellena con los helicópteros disponibles
         helicopters = new ArrayList<>(numHelicopteros);
         for (int c = 0; c < centros.size(); c++) {
             Centro centro = centros.get(c);
@@ -55,12 +46,10 @@ public class DesastresBoard {
                 helicopters.add(new Helicopter(centro));
         }
 
-        // numero de grupos
         int nG = grupos.size();
-        grupoAHeli   = new int[nG]; 
+        grupoAHeli   = new int[nG];
         grupoAViatge = new int[nG];
         grupoAPos    = new int[nG];
-        // vectores no inicializados
         Arrays.fill(grupoAHeli,   -1);
         Arrays.fill(grupoAViatge, -1);
         Arrays.fill(grupoAPos,    -1);
@@ -68,7 +57,6 @@ public class DesastresBoard {
         generarSolucionInicial(tipoSolucion);
     }
 
-    // copia una board ya existente
     public DesastresBoard(DesastresBoard other) {
         this.grupoAHeli   = other.grupoAHeli.clone();
         this.grupoAViatge = other.grupoAViatge.clone();
@@ -78,8 +66,7 @@ public class DesastresBoard {
         for (Helicopter h : other.helicopters)
             this.helicopters.add(new Helicopter(h));
     }
-    
-    // copia la instancia de la board padre
+
     public DesastresBoard copy() { return new DesastresBoard(this); }
 
     private void generarSolucionInicial(int opt) {
@@ -90,13 +77,11 @@ public class DesastresBoard {
         }
     }
 
-    /* Genera una solución con un orden random: genera una ordenación random de los grupos, y cada grupo resultante
-    de la ordenación, se asigna un helicóptero en orden random
-     */
     private void generarSolucionRandom() {
         List<Integer> orden = new ArrayList<>();
         for (int i = 0; i < grupos.size(); i++) orden.add(i);
         fisherYates(orden);
+
         for (int idG : orden) {
             List<Integer> hOrder = new ArrayList<>();
             for (int h = 0; h < numHelicopteros; h++) hOrder.add(h);
@@ -107,8 +92,6 @@ public class DesastresBoard {
         }
     }
 
-    /* Genera una solución ordenada  
-     */
     private void generarSolucionOrdenada() {
         int heliActual = 0;
         for (int idG = 0; idG < grupos.size(); idG++) {
@@ -125,10 +108,9 @@ public class DesastresBoard {
     private void generarSolucionGreedy() {
         List<Integer> orden = new ArrayList<>();
         for (int i = 0; i < grupos.size(); i++) orden.add(i);
-        // grupos.get(i) según javadoc — Grupos extiende ArrayList 
         orden.sort((a, b) -> Integer.compare(
-            grupos.get(a).getPrioridad(),
-            grupos.get(b).getPrioridad()));
+                grupos.get(a).getPrioridad(),
+                grupos.get(b).getPrioridad()));
 
         for (int idG : orden) {
             Grupo gp = grupos.get(idG);
@@ -147,12 +129,12 @@ public class DesastresBoard {
                         double d;
                         if (grups.isEmpty()) {
                             d = distancia(heli.getCentreBase().getCoordX(),
-                                          heli.getCentreBase().getCoordY(),
-                                          gp.getCoordX(), gp.getCoordY());
+                                    heli.getCentreBase().getCoordY(),
+                                    gp.getCoordX(), gp.getCoordY());
                         } else {
                             Grupo ultim = grups.get(grups.size() - 1);
                             d = distancia(ultim.getCoordX(), ultim.getCoordY(),
-                                          gp.getCoordX(), gp.getCoordY());
+                                    gp.getCoordX(), gp.getCoordY());
                         }
                         if (d < mejorDist) {
                             mejorDist   = d;
@@ -163,8 +145,8 @@ public class DesastresBoard {
                 }
 
                 double dNuevo = distancia(heli.getCentreBase().getCoordX(),
-                                          heli.getCentreBase().getCoordY(),
-                                          gp.getCoordX(), gp.getCoordY());
+                        heli.getCentreBase().getCoordY(),
+                        gp.getCoordX(), gp.getCoordY());
                 if (dNuevo < mejorDist) {
                     mejorDist   = dNuevo;
                     mejorHeli   = h;
@@ -201,15 +183,22 @@ public class DesastresBoard {
         if (h1 == -1 || h2 == -1) return false;
         if (h1 == h2 && v1 == v2) return false;
 
+        if (v1 >= helicopters.get(h1).getViatges().size()) return false;
+        if (v2 >= helicopters.get(h2).getViatges().size()) return false;
+
         Viatge viatge1 = helicopters.get(h1).getViatge(v1);
         Viatge viatge2 = helicopters.get(h2).getViatge(v2);
-        Grupo  g1      = (Grupo) viatge1.getGrups().get(p1);
-        Grupo  g2      = (Grupo) viatge2.getGrups().get(p2);
+
+        if (p1 >= viatge1.getNumGrups()) return false;
+        if (p2 >= viatge2.getNumGrups()) return false;
+
+        Grupo g1 = (Grupo) viatge1.getGrups().get(p1);
+        Grupo g2 = (Grupo) viatge2.getGrups().get(p2);
 
         int personas1 = viatge1.getGrups().stream().mapToInt(g -> ((Grupo)g).getNPersonas()).sum()
-                        - g1.getNPersonas() + g2.getNPersonas();
+                - g1.getNPersonas() + g2.getNPersonas();
         int personas2 = viatge2.getGrups().stream().mapToInt(g -> ((Grupo)g).getNPersonas()).sum()
-                        - g2.getNPersonas() + g1.getNPersonas();
+                - g2.getNPersonas() + g1.getNPersonas();
         if (personas1 > 15 || personas2 > 15) return false;
 
         viatge1.removeGrup(p1);
@@ -217,6 +206,7 @@ public class DesastresBoard {
         viatge2.removeGrup(p2);
         viatge2.insertGrup(p2, g1);
 
+        // recalcularTempsTotal ya NO limpia viajes vacíos → índices seguros
         helicopters.get(h1).recalcularTempsTotal();
         if (h2 != h1) helicopters.get(h2).recalcularTempsTotal();
 
@@ -229,11 +219,14 @@ public class DesastresBoard {
         int hOrig = grupoAHeli[idGrupo];
         if (hOrig == -1) return false;
 
+        if (grupoAViatge[idGrupo] >= helicopters.get(hOrig).getViatges().size()) return false;
+
         Grupo gp = (Grupo) helicopters.get(hOrig)
-                                      .getViatge(grupoAViatge[idGrupo])
-                                      .getGrups().get(grupoAPos[idGrupo]);
+                .getViatge(grupoAViatge[idGrupo])
+                .getGrups().get(grupoAPos[idGrupo]);
 
         if (idViatgeDestino >= 0) {
+            if (idViatgeDestino >= helicopters.get(heliDestino).getViatges().size()) return false;
             Viatge dest = helicopters.get(heliDestino).getViatge(idViatgeDestino);
             if (!dest.potPujarGrup(gp)) return false;
             quitarGrupo(idGrupo);
@@ -272,16 +265,16 @@ public class DesastresBoard {
 
         do {
             double d = distancia(centre.getCoordX(), centre.getCoordY(),
-                                 grups.get(indices[0]).getCoordX(),
-                                 grups.get(indices[0]).getCoordY());
+                    grups.get(indices[0]).getCoordX(),
+                    grups.get(indices[0]).getCoordY());
             for (int i = 1; i < n; i++)
                 d += distancia(grups.get(indices[i-1]).getCoordX(),
-                               grups.get(indices[i-1]).getCoordY(),
-                               grups.get(indices[i]).getCoordX(),
-                               grups.get(indices[i]).getCoordY());
+                        grups.get(indices[i-1]).getCoordY(),
+                        grups.get(indices[i]).getCoordX(),
+                        grups.get(indices[i]).getCoordY());
             d += distancia(grups.get(indices[n-1]).getCoordX(),
-                           grups.get(indices[n-1]).getCoordY(),
-                           centre.getCoordX(), centre.getCoordY());
+                    grups.get(indices[n-1]).getCoordY(),
+                    centre.getCoordX(), centre.getCoordY());
             if (d < mejorDist) { mejorDist = d; mejorOrden = indices.clone(); }
         } while (nextPermutation(indices));
 
@@ -354,31 +347,16 @@ public class DesastresBoard {
 
         Viatge viatge = helicopters.get(h).getViatge(v);
         viatge.removeGrup(p);
+        // recalcularTempsTotal ya NO limpia → índices seguros
         helicopters.get(h).recalcularTempsTotal();
 
         for (int idG = 0; idG < grupos.size(); idG++)
             if (grupoAHeli[idG] == h && grupoAViatge[idG] == v && grupoAPos[idG] > p)
                 grupoAPos[idG]--;
 
-        reconstruirIndicesViatge(h);
-
         grupoAHeli[idGrupo]   = -1;
         grupoAViatge[idGrupo] = -1;
         grupoAPos[idGrupo]    = -1;
-    }
-
-    private void reconstruirIndicesViatge(int h) {
-        List<Viatge> viatges = helicopters.get(h).getViatges();
-        for (int v = 0; v < viatges.size(); v++) {
-            List<Grupo> grups = viatges.get(v).getGrups();
-            for (int p = 0; p < grups.size(); p++) {
-                int idGrupo = getIdGrupoDe(h, v, p);
-                if (idGrupo >= 0) {
-                    grupoAViatge[idGrupo] = v;
-                    grupoAPos[idGrupo]    = p;
-                }
-            }
-        }
     }
 
     private int getIdGrupoDe(int h, int v, int p) {
@@ -388,9 +366,6 @@ public class DesastresBoard {
         return -1;
     }
 
-    /* Algoritmo Fisher-Yates: aleatoriza el orden de una lista 
-    en tiempo lineal
-     */
     private void fisherYates(List<Integer> list) {
         for (int i = list.size() - 1; i > 0; i--) {
             int j   = (int)(Math.random() * (i + 1));
@@ -435,14 +410,14 @@ public class DesastresBoard {
     public String toString() {
         StringBuilder sb = new StringBuilder("{");
         sb.append("\"todosAsignados\":").append(todoAsignado())
-          .append(",\"h1\":").append(String.format(Locale.US, "%.2f", heuristica1()))
-          .append(",\"helicopteros\":[");
+                .append(",\"h1\":").append(String.format(Locale.US, "%.2f", heuristica1()))
+                .append(",\"helicopteros\":[");
         for (int h = 0; h < numHelicopteros; h++) {
             Helicopter heli = helicopters.get(h);
             sb.append("{\"id\":").append(h)
-              .append(",\"viajes\":").append(heli.getViatges().size())
-              .append(",\"tTotal\":").append(String.format(Locale.US, "%.1f", heli.getTempsTotal()))
-              .append("}");
+                    .append(",\"viajes\":").append(heli.getViatges().size())
+                    .append(",\"tTotal\":").append(String.format(Locale.US, "%.1f", heli.getTempsTotal()))
+                    .append("}");
             if (h < numHelicopteros - 1) sb.append(",");
         }
         sb.append("]}");

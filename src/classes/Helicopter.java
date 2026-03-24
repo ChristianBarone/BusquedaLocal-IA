@@ -42,16 +42,21 @@ public class Helicopter {
 
     // --- MÈTODES PER ACTUALITZAR ESTAT ---
 
+    // Recalcula el tiempo SIN limpiar viajes vacíos
+    // Usar durante operadores del board para no invalidar índices
     public void recalcularTempsTotal() {
-        this.netejarViatgesBuits();
-
         double nouTemps = 0.0;
-        for (Viatge v : viatges) {
+        for (Viatge v : viatges)
             nouTemps += v.obtenirTemps();
-        }
         nouTemps += (viatges.size() - 1) * 10.0;
-
         this.tempsTotal = nouTemps;
+    }
+
+    // Limpia viajes vacíos y recalcula
+    // Usar solo al generar el estado inicial
+    public void netejarIRecalcular() {
+        netejarViatgesBuits();
+        recalcularTempsTotal();
     }
 
     // -- PER ESTAT INICIAL
