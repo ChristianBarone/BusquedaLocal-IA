@@ -1,9 +1,35 @@
-CLASSPATH = .:lib/AIMA.jar:lib/Desastres.jar
+# Compiler and flags
+JC      = javac
+JFLAGS  = -cp lib/AIMA.jar:lib/Desastres.jar -d out
 
-all: compile
+# Directories
+SRC_DIR = src/classes
+OUT_DIR = out
 
-compile:
-	javac -cp "$(CLASSPATH)" src/classes/*.java
+# Source files
+SOURCES = $(wildcard $(SRC_DIR)/*.java)
 
-run: compile
-	java -cp "$(CLASSPATH)" Main
+# Default target
+all: $(OUT_DIR) compile
+
+# Create output directory if it doesn't exist
+$(OUT_DIR):
+	mkdir -p $(OUT_DIR)
+
+# Compile all Java sources
+compile: $(SOURCES)
+	$(JC) $(JFLAGS) $(SOURCES)
+
+# Run the main class
+run: all
+	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.Main
+
+# Generate Javadoc
+doc:
+	javadoc -cp lib/AIMA.jar:lib/Desastres.jar -d javadoc $(SOURCES)
+
+# Clean compiled output
+clean:
+	rm -rf $(OUT_DIR)
+
+.PHONY: all compile run doc clean
