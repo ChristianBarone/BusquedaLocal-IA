@@ -15,6 +15,7 @@ public class DesastresBoard {
     public static final int SOL_RANDOM   = 1;
     public static final int SOL_ORDENADA = 2;
     public static final int SOL_GREEDY   = 3;
+    public static final int SOL_CERCANIA = 4;
 
     private static Centros centros;
     private static Grupos  grupos;
@@ -74,6 +75,7 @@ public class DesastresBoard {
             case SOL_RANDOM:   generarSolucionRandom();   break;
             case SOL_ORDENADA: generarSolucionOrdenada(); break;
             case SOL_GREEDY:   generarSolucionGreedy();   break;
+            case SOL_CERCANIA: generarSolucionCercania(); break;
         }
     }
 
@@ -177,6 +179,28 @@ public class DesastresBoard {
         }
     }
 
+    private void generarSolucionCercania() {
+        for (int idG = 0; idG < grupos.size(); idG++) {
+            Grupo gp = grupos.get(idG);
+            List<Integer> heliOrder = new ArrayList<>();
+            for (int h = 0; h < numHelicopteros; h++) {
+                heliOrder.add(h);
+            }
+
+            heliOrder.sort((h1, h2) -> {
+                Helicopter heli1 = helicopters.get(h1);
+                Helicopter heli2 = helicopters.get(h2);
+                double d1 = distancia(heli1.getCentreBase().getCoordX(), heli1.getCentreBase().getCoordY(), gp.getCoordX(), gp.getCoordY());
+                double d2 = distancia(heli2.getCentreBase().getCoordX(), heli2.getCentreBase().getCoordY(), gp.getCoordX(), gp.getCoordY());
+                return Double.compare(d1, d2);
+            });
+
+            for (int h : heliOrder) {
+                if (asignarGrupoAHeli(idG, h)) break;
+            }
+        }
+    }
+
     public boolean swap(int idGrupo1, int idGrupo2) {
         int h1 = grupoAHeli[idGrupo1], v1 = grupoAViatge[idGrupo1], p1 = grupoAPos[idGrupo1];
         int h2 = grupoAHeli[idGrupo2], v2 = grupoAViatge[idGrupo2], p2 = grupoAPos[idGrupo2];
@@ -206,7 +230,6 @@ public class DesastresBoard {
         viatge2.removeGrup(p2);
         viatge2.insertGrup(p2, g1);
 
-        // recalcularTempsTotal ya NO limpia viajes vacíos → índices seguros
         helicopters.get(h1).recalcularTempsTotal();
         if (h2 != h1) helicopters.get(h2).recalcularTempsTotal();
 
@@ -347,7 +370,6 @@ public class DesastresBoard {
 
         Viatge viatge = helicopters.get(h).getViatge(v);
         viatge.removeGrup(p);
-        // recalcularTempsTotal ya NO limpia → índices seguros
         helicopters.get(h).recalcularTempsTotal();
 
         for (int idG = 0; idG < grupos.size(); idG++)

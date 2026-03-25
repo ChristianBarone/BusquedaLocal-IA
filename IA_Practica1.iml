@@ -25,5 +25,7 @@
         <SOURCES />
       </library>
     </orderEntry>
+    <orderEntry type="library" name="Desastres" level="project" />
+    <orderEntry type="library" name="AIMA" level="project" />
   </component>
 </module>

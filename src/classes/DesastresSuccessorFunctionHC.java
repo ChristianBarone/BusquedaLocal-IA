@@ -2,15 +2,14 @@ package classes;
 
 import aima.search.framework.Successor;
 import aima.search.framework.SuccessorFunction;
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class DesastresSuccessorFunctionHC implements SuccessorFunction {
 
     @Override
-    public List getSuccessors(Object aState) {
-        ArrayList retVal = new ArrayList();
+    public List<Successor> getSuccessors(Object aState) {
+        List<Successor> retVal = new ArrayList<>();
         DesastresBoard board = (DesastresBoard) aState;
 
         int nGrupos = board.getNumGrupos();
@@ -28,14 +27,12 @@ public class DesastresSuccessorFunctionHC implements SuccessorFunction {
             }
         }
 
-        // MOVE: mover cada grupo a cada viaje existente de cada helicóptero
-        // o a un viaje nuevo en cada helicóptero
+        // MOVE: mover cada grupo a cada viaje existente de cada helicóptero o nuevo
         for (int g = 0; g < nGrupos; g++) {
             int heliOrig   = board.getGrupoAHeli(g);
             int viatgeOrig = board.getGrupoAViatge(g);
 
             for (int h = 0; h < nHelis; h++) {
-                // Mover a viaje existente
                 List viatges = board.getHelicopter(h).getViatges();
                 for (int v = 0; v < viatges.size(); v++) {
                     if (h == heliOrig && v == viatgeOrig) continue;
@@ -46,7 +43,6 @@ public class DesastresSuccessorFunctionHC implements SuccessorFunction {
                                 newBoard));
                     }
                 }
-                // Mover a viaje nuevo
                 if (h != heliOrig) {
                     DesastresBoard newBoard = board.copy();
                     if (newBoard.move(g, h, -1)) {
@@ -57,7 +53,6 @@ public class DesastresSuccessorFunctionHC implements SuccessorFunction {
                 }
             }
         }
-
         return retVal;
     }
 }

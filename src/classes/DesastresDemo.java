@@ -1,8 +1,10 @@
 package classes;
 
-import aima.search.framework.*;
+import aima.search.framework.Problem;
+import aima.search.framework.SearchAgent;
 import aima.search.informed.HillClimbingSearch;
 import aima.search.informed.SimulatedAnnealingSearch;
+import java.util.Properties;
 
 public class DesastresDemo {
 
@@ -15,40 +17,45 @@ public class DesastresDemo {
 
         System.out.println("=== Estado inicial (Greedy) ===");
         DesastresBoard inicial = new DesastresBoard(nGrupos, nCentros, nHelisPorCentro, seed, DesastresBoard.SOL_GREEDY);
-        System.out.println("Todos asignados: " + inicial.todoAsignado());
-        System.out.println("H1 inicial:      " + String.format("%.2f", inicial.heuristica1()));
-        System.out.println("H2 inicial(p=2): " + String.format("%.2f", inicial.heuristica2(2.0)));
+        System.out.println("H1 inicial: " + String.format("%.2f", inicial.heuristica1()));
         System.out.println();
 
-        // ── Hill Climbing con H1 ──────────────────────────────────────────
-        System.out.println("=== Hill Climbing (H1) ===");
+        // --- Hill Climbing ---
+        System.out.println("=== Ejecutando Hill Climbing (H1) ===");
         Problem problemHC = new Problem(
-                new DesastresBoard(nGrupos, nCentros, nHelisPorCentro, seed, DesastresBoard.SOL_GREEDY),
+                inicial,
                 new DesastresSuccessorFunctionHC(),
                 new DesastresGoalTest(),
                 new DesastresHeuristicFunction()
         );
         HillClimbingSearch hc = new HillClimbingSearch();
-        hc.search(problemHC);
+        SearchAgent agentHC = new SearchAgent(problemHC, hc);
+
         DesastresBoard resultHC = (DesastresBoard) hc.getGoalState();
-        System.out.println("Todos asignados: " + resultHC.todoAsignado());
-        System.out.println("H1 final HC:     " + String.format("%.2f", resultHC.heuristica1()));
-        System.out.println("H2 final(p=2):   " + String.format("%.2f", resultHC.heuristica2(2.0)));
+        System.out.println("H1 final HC: " + String.format("%.2f", resultHC.heuristica1()));
+        printInstrumentation(agentHC.getInstrumentation());
         System.out.println();
 
-        // ── Simulated Annealing con H2 ────────────────────────────────────
-        System.out.println("=== Simulated Annealing (H2, peso=2) ===");
+        // --- Simulated Annealing ---
+        System.out.println("=== Ejecutando Simulated Annealing (H2, peso=2) ===");
         Problem problemSA = new Problem(
-                new DesastresBoard(nGrupos, nCentros, nHelisPorCentro, seed, DesastresBoard.SOL_GREEDY),
+                inicial,
                 new DesastresSuccessorFunctionSA(),
                 new DesastresGoalTest(),
                 new DesastresHeuristicFunction2(2.0)
         );
-        SimulatedAnnealingSearch sa = new SimulatedAnnealingSearch(2000, 100, 5, 0.001);
-        sa.search(problemSA);
+        // Parámetros: pasos, iteraciones por paso, k, lambda
+        SimulatedAnnealingSearch sa = new SimulatedAnnealingSearch(10000, 100, 5, 0.001);
+        SearchAgent agentSA = new SearchAgent(problemSA, sa);
+
         DesastresBoard resultSA = (DesastresBoard) sa.getGoalState();
-        System.out.println("Todos asignados: " + resultSA.todoAsignado());
-        System.out.println("H1 final SA:     " + String.format("%.2f", resultSA.heuristica1()));
-        System.out.println("H2 final(p=2):   " + String.format("%.2f", resultSA.heuristica2(2.0)));
+        System.out.println("H1 final SA: " + String.format("%.2f", resultSA.heuristica1()));
+        printInstrumentation(agentSA.getInstrumentation());
+    }
+
+    private static void printInstrumentation(Properties properties) {
+        for (Object key : properties.keySet()) {
+            System.out.println(key + " : " + properties.getProperty((String) key));
+        }
     }
 }
