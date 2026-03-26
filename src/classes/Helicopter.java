@@ -42,7 +42,7 @@ public class Helicopter {
 
     // --- MÈTODES PER ACTUALITZAR ESTAT ---
 
-    // Recalcula el tiempo SIN limpiar viajes vacíos
+    // Recalcula el tiempo sin limpiar viajes vacíos
     // Usar durante operadores del board para no invalidar índices
     public void recalcularTempsTotal() {
         double nouTemps = 0.0;

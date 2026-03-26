@@ -24,6 +24,9 @@ compile: $(SOURCES)
 run: all
 	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.Main
 
+demo: all
+	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.DesastresDemo
+
 # Generate Javadoc
 doc:
 	javadoc -cp lib/AIMA.jar:lib/Desastres.jar -d javadoc $(SOURCES)
