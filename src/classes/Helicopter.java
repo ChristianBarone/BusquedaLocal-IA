@@ -96,6 +96,27 @@ public class Helicopter {
         return false;
     }
 
+    // Métode més eficient per la solució inicial
+    public boolean assignarGrupSenseRecalcular(Grupo grup) {
+        if (viatges.isEmpty()) {
+            Viatge v = new Viatge(centreBase);
+            v.addGrup(grup);
+            viatges.add(v);
+            return true;
+        }
+
+        Viatge ultim = viatges.get(viatges.size() - 1);
+        if (ultim.potPujarGrup(grup)) {
+            ultim.addGrup(grup);
+            return true;
+        } else {
+            Viatge nouV = new Viatge(centreBase);
+            nouV.addGrup(grup);
+            viatges.add(nouV);
+            return true;
+        }
+    }
+
 
 
     // -- AUXILIAR / UTILS --

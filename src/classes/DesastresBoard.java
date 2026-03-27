@@ -5,10 +5,7 @@ import IA.Desastres.Grupo;
 import IA.Desastres.Grupos;
 import IA.Desastres.Centros;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 
 public class DesastresBoard {
 
@@ -80,17 +77,37 @@ public class DesastresBoard {
     }
 
     private void generarSolucionRandom() {
-        List<Integer> orden = new ArrayList<>();
-        for (int i = 0; i < grupos.size(); i++) orden.add(i);
-        fisherYates(orden);
+        // 1. Mezclamos los grupos una sola vez: O(G)
+        List<Integer> idGrupos = new ArrayList<>();
+        for (int i = 0; i < grupos.size(); i++) idGrupos.add(i);
+        Collections.shuffle(idGrupos);
 
-        for (int idG : orden) {
-            List<Integer> hOrder = new ArrayList<>();
-            for (int h = 0; h < numHelicopteros; h++) hOrder.add(h);
-            fisherYates(hOrder);
-            for (int h : hOrder) {
-                if (asignarGrupoAHeli(idG, h)) break;
+        // 2. Asignamos cada grupo: O(G)
+        for (int idG : idGrupos) {
+            Grupo g = grupos.get(idG);
+
+            // Empezamos en un helicóptero al azar para mantener la aleatoriedad
+            int heliInicio = (int) (Math.random() * numHelicopteros);
+            boolean asignado = false;
+
+            for (int i = 0; i < numHelicopteros && !asignado; i++) {
+                int hIdx = (heliInicio + i) % numHelicopteros;
+                Helicopter heli = helicopters.get(hIdx);
+
+                // Usamos la inserción O(1) que NO recalcula tiempos
+                if (heli.assignarGrupSenseRecalcular(g)) {
+                    int idxV = heli.getViatges().size() - 1;
+                    grupoAHeli[idG] = hIdx;
+                    grupoAViatge[idG] = idxV;
+                    grupoAPos[idG] = heli.getViatge(idxV).getNumGrups() - 1;
+                    asignado = true;
+                }
             }
+        }
+
+        // 3. Recálculo final único: O(H * V) -> O(G) total
+        for (Helicopter h : helicopters) {
+            h.recalcularTempsTotal();
         }
     }
 
@@ -99,14 +116,20 @@ public class DesastresBoard {
         for (int idG = 0; idG < grupos.size(); idG++) {
             for (int intento = 0; intento < numHelicopteros; intento++) {
                 int h = (heliActual + intento) % numHelicopteros;
-                if (asignarGrupoAHeli(idG, h)) {
+                if (helicopters.get(h).assignarGrupSenseRecalcular(grupos.get(idG))) {
+                    Helicopter heli = helicopters.get(h);
+                    int idxV = heli.getViatges().size() - 1;
+                    grupoAHeli[idG] = h;
+                    grupoAViatge[idG] = idxV;
+                    grupoAPos[idG] = heli.getViatge(idxV).getNumGrups() - 1;
+
                     heliActual = (h + 1) % numHelicopteros;
                     break;
                 }
             }
         }
+        for (Helicopter h : helicopters) h.recalcularTempsTotal();
     }
-
     private void generarSolucionGreedy() {
         List<Integer> orden = new ArrayList<>();
         for (int i = 0; i < grupos.size(); i++) orden.add(i);
@@ -183,9 +206,7 @@ public class DesastresBoard {
         for (int idG = 0; idG < grupos.size(); idG++) {
             Grupo gp = grupos.get(idG);
             List<Integer> heliOrder = new ArrayList<>();
-            for (int h = 0; h < numHelicopteros; h++) {
-                heliOrder.add(h);
-            }
+            for (int h = 0; h < numHelicopteros; h++) heliOrder.add(h);
 
             heliOrder.sort((h1, h2) -> {
                 Helicopter heli1 = helicopters.get(h1);
@@ -196,9 +217,17 @@ public class DesastresBoard {
             });
 
             for (int h : heliOrder) {
-                if (asignarGrupoAHeli(idG, h)) break;
+                Helicopter heli = helicopters.get(h);
+                if (heli.assignarGrupSenseRecalcular(gp)) {
+                    int idxV = heli.getViatges().size() - 1;
+                    grupoAHeli[idG]   = h;
+                    grupoAViatge[idG] = idxV;
+                    grupoAPos[idG]    = heli.getViatge(idxV).getNumGrups() - 1;
+                    break;
+                }
             }
         }
+        for (Helicopter h : helicopters) h.recalcularTempsTotal();
     }
 
     public boolean swap(int idGrupo1, int idGrupo2) {
