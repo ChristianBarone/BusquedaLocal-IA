@@ -77,16 +77,13 @@ public class DesastresBoard {
     }
 
     private void generarSolucionRandom() {
-        // 1. Mezclamos los grupos una sola vez: O(G)
         List<Integer> idGrupos = new ArrayList<>();
         for (int i = 0; i < grupos.size(); i++) idGrupos.add(i);
         Collections.shuffle(idGrupos);
 
-        // 2. Asignamos cada grupo: O(G)
         for (int idG : idGrupos) {
             Grupo g = grupos.get(idG);
 
-            // Empezamos en un helicóptero al azar para mantener la aleatoriedad
             int heliInicio = (int) (Math.random() * numHelicopteros);
             boolean asignado = false;
 
@@ -94,7 +91,6 @@ public class DesastresBoard {
                 int hIdx = (heliInicio + i) % numHelicopteros;
                 Helicopter heli = helicopters.get(hIdx);
 
-                // Usamos la inserción O(1) que NO recalcula tiempos
                 if (heli.assignarGrupSenseRecalcular(g)) {
                     int idxV = heli.getViatges().size() - 1;
                     grupoAHeli[idG] = hIdx;
