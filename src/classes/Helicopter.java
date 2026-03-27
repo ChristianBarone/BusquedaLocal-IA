@@ -10,6 +10,7 @@ public class Helicopter {
     private Centro centreBase;
     private List<Viatge> viatges;
     private double tempsTotal;
+    private int ultimViatgeP1Index = -1;
 
     // Constructor per defecte
     public Helicopter(Centro centreBase) {
@@ -24,6 +25,7 @@ public class Helicopter {
         this.centreBase = altreHelicopter.centreBase;
         this.tempsTotal = altreHelicopter.tempsTotal;
         this.viatges = new ArrayList<>();
+        this.ultimViatgeP1Index = altreHelicopter.getUltimViatgeP1Index();
 
         // Clonem cada viatge
         for (Viatge v : altreHelicopter.viatges) {
@@ -46,10 +48,22 @@ public class Helicopter {
     // Usar durante operadores del board para no invalidar índices
     public void recalcularTempsTotal() {
         double nouTemps = 0.0;
-        for (Viatge v : viatges)
+        this.ultimViatgeP1Index = -1; // Reset
+
+        for (int i = 0; i < viatges.size(); i++) {
+            Viatge v = viatges.get(i);
             nouTemps += v.obtenirTemps();
+
+            if (v.tePrioritat1()) {
+                this.ultimViatgeP1Index = i;
+            }
+        }
         nouTemps += (viatges.size() - 1) * 10.0;
         this.tempsTotal = nouTemps;
+    }
+
+    public int getUltimViatgeP1Index() {
+        return ultimViatgeP1Index;
     }
 
     // Limpia viajes vacíos y recalcula

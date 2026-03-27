@@ -11,6 +11,7 @@ public class Viatge {
     private List<Grupo> grups;
     private int totalPersones;
     private double tempsViatge;
+    private boolean tePrioritat1;
 
     // Constructor per defecte
     public Viatge(Centro centreBase) {
@@ -18,6 +19,7 @@ public class Viatge {
         this.grups = new ArrayList<>();
         this.totalPersones = 0;
         this.tempsViatge = 0.0;
+        this.tePrioritat1 = false;
     }
 
     // Constructor de còpia
@@ -26,6 +28,7 @@ public class Viatge {
         this.totalPersones = altreViatge.totalPersones;
         this.tempsViatge = altreViatge.tempsViatge;
         this.grups = new ArrayList<>(altreViatge.grups);
+        this.tePrioritat1 = altreViatge.tePrioritat1;
     }
 
     // --- VALIDACIONS ---
@@ -62,9 +65,11 @@ public class Viatge {
     private void recalcularTemps() {
         if (grups.isEmpty()) {
             this.tempsViatge = 0.0;
+            this.tePrioritat1 = false;
             return;
         }
         double temps = 0.0;
+        this.tePrioritat1 = false;
 
         int actualX = centreBase.getCoordX();
         int actualY = centreBase.getCoordY();
@@ -76,8 +81,11 @@ public class Viatge {
             temps += distancia * 0.6;
 
             // Temps d'embarcament segons prioritat
-            if (g.getPrioridad() == 1) temps += g.getNPersonas() * 2.0; // 2 minuts per persona ferida
-            else temps += g.getNPersonas() * 1.0; // 1 minut per persona normal
+            if (g.getPrioridad() == 1) {
+                temps += g.getNPersonas() * 2.0;
+                this.tePrioritat1 = true;
+            }
+            else temps += g.getNPersonas() * 1.0;
 
             actualX = g.getCoordX(); actualY = g.getCoordY();
         }
@@ -95,6 +103,9 @@ public class Viatge {
     public int getNumGrups() { return grups.size(); }
     public boolean isBuit() { return grups.isEmpty(); }
 
+    public boolean tePrioritat1() {
+        return tePrioritat1;
+    }
     // -- AUXILIARAS --
 
     private double calcularDistancia(int x1, int y1, int x2, int y2) {

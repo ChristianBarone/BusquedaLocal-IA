@@ -204,37 +204,45 @@ public class DesastresBoard {
     public boolean swap(int idGrupo1, int idGrupo2) {
         int h1 = grupoAHeli[idGrupo1], v1 = grupoAViatge[idGrupo1], p1 = grupoAPos[idGrupo1];
         int h2 = grupoAHeli[idGrupo2], v2 = grupoAViatge[idGrupo2], p2 = grupoAPos[idGrupo2];
+
         if (h1 == -1 || h2 == -1) return false;
         if (h1 == h2 && v1 == v2) return false;
 
-        if (v1 >= helicopters.get(h1).getViatges().size()) return false;
-        if (v2 >= helicopters.get(h2).getViatges().size()) return false;
+        Helicopter heli1 = helicopters.get(h1);
+        Helicopter heli2 = helicopters.get(h2);
 
-        Viatge viatge1 = helicopters.get(h1).getViatge(v1);
-        Viatge viatge2 = helicopters.get(h2).getViatge(v2);
+        if (v1 >= heli1.getViatges().size() || v2 >= heli2.getViatges().size()) return false;
 
-        if (p1 >= viatge1.getNumGrups()) return false;
-        if (p2 >= viatge2.getNumGrups()) return false;
+        Viatge viatge1 = heli1.getViatge(v1);
+        Viatge viatge2 = heli2.getViatge(v2);
 
-        Grupo g1 = (Grupo) viatge1.getGrups().get(p1);
-        Grupo g2 = (Grupo) viatge2.getGrups().get(p2);
+        if (p1 >= viatge1.getNumGrups() || p2 >= viatge2.getNumGrups()) return false;
 
-        int personas1 = viatge1.getGrups().stream().mapToInt(g -> ((Grupo)g).getNPersonas()).sum()
-                - g1.getNPersonas() + g2.getNPersonas();
-        int personas2 = viatge2.getGrups().stream().mapToInt(g -> ((Grupo)g).getNPersonas()).sum()
-                - g2.getNPersonas() + g1.getNPersonas();
-        if (personas1 > 15 || personas2 > 15) return false;
+        Grupo g1 = viatge1.getGrups().get(p1);
+        Grupo g2 = viatge2.getGrups().get(p2);
+
+        int personasV1 = 0;
+        for (Grupo g : viatge1.getGrups()) personasV1 += g.getNPersonas();
+
+        int personasV2 = 0;
+        for (Grupo g : viatge2.getGrups()) personasV2 += g.getNPersonas();
+
+        if ((personasV1 - g1.getNPersonas() + g2.getNPersonas() > 15) ||
+                (personasV2 - g2.getNPersonas() + g1.getNPersonas() > 15)) {
+            return false;
+        }
 
         viatge1.removeGrup(p1);
         viatge1.insertGrup(p1, g2);
         viatge2.removeGrup(p2);
         viatge2.insertGrup(p2, g1);
 
-        helicopters.get(h1).recalcularTempsTotal();
-        if (h2 != h1) helicopters.get(h2).recalcularTempsTotal();
+        heli1.recalcularTempsTotal();
+        if (h2 != h1) heli2.recalcularTempsTotal();
 
         grupoAHeli[idGrupo1] = h2; grupoAViatge[idGrupo1] = v2; grupoAPos[idGrupo1] = p2;
         grupoAHeli[idGrupo2] = h1; grupoAViatge[idGrupo2] = v1; grupoAPos[idGrupo2] = p1;
+
         return true;
     }
 
@@ -324,17 +332,19 @@ public class DesastresBoard {
     public double tempsUltimPrioritat1() {
         double maxT = 0.0;
         for (Helicopter heli : helicopters) {
-            double tAcum = 0.0;
-            List<Viatge> viatges = heli.getViatges();
-            for (int v = 0; v < viatges.size(); v++) {
-                Viatge viatge = viatges.get(v);
-                tAcum += viatge.obtenirTemps();
-                if (v < viatges.size() - 1) tAcum += 10.0;
-                for (Object obj : viatge.getGrups()) {
-                    Grupo g = (Grupo) obj;
-                    if (g.getPrioridad() == 1)
-                        maxT = Math.max(maxT, tAcum);
+            int idx = heli.getUltimViatgeP1Index();
+
+            if (idx != -1) {
+                double tAcum = 0.0;
+                List<Viatge> viatges = heli.getViatges();
+
+                // Sumamos tiempos hasta el viaje crítico
+                for (int v = 0; v <= idx; v++) {
+                    tAcum += viatges.get(v).obtenirTemps();
+                    if (v < idx) tAcum += 10.0; // Mantenimiento
                 }
+
+                if (tAcum > maxT) maxT = tAcum;
             }
         }
         return maxT;
