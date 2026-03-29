@@ -423,6 +423,15 @@ public class DesastresBoard {
         return -1;
     }
 
+    public double getMaxTempsArribadaP1() {
+        double maxP1 = 0.0;
+        for (Helicopter h : helicopters) {
+            double tempsHeli = h.getTempsUltimP1ArribatACentre();
+            if (tempsHeli > maxP1) maxP1 = tempsHeli;
+        }
+        return maxP1;
+    }
+
     private void fisherYates(List<Integer> list) {
         for (int i = list.size() - 1; i > 0; i--) {
             int j   = (int)(Math.random() * (i + 1));
