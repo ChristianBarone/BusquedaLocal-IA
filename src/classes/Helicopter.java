@@ -44,8 +44,6 @@ public class Helicopter {
 
     // --- MÈTODES PER ACTUALITZAR ESTAT ---
 
-    // Recalcula el tiempo sin limpiar viajes vacíos
-    // Usar durante operadores del board para no invalidar índices
     public void recalcularTempsTotal() {
         double nouTemps = 0.0;
         this.ultimViatgeP1Index = -1; // Reset
@@ -115,6 +113,19 @@ public class Helicopter {
             viatges.add(nouV);
             return true;
         }
+    }
+
+    public double getTempsUltimP1ArribatACentre() {
+        double tempsAcumulat = 0.0;
+        double ultimTempsP1 = 0.0;
+
+        for (Viatge v : viatges) {
+            tempsAcumulat += v.obtenirTemps();
+            if (v.tePrioritat1()) {
+                ultimTempsP1 = tempsAcumulat;
+            }
+        }
+        return ultimTempsP1;
     }
 
 

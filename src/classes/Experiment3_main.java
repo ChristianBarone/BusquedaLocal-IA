@@ -4,86 +4,72 @@ import aima.search.framework.Problem;
 import aima.search.framework.SearchAgent;
 import aima.search.informed.SimulatedAnnealingSearch;
 
+import java.io.File;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.util.Locale;
 
 public class Experiment3_main {
 
-    private class Pair {
-        private int first;
-        private double second;
-
-        public Pair (int fst, double scnd) {
-            first = fst;
-            second = scnd;
-        }
-
-        public int first() {return first;}
-        public double second() {return second;}
-    }
-
     public static void main(String[] args) {
+        // Configuración del problema
         int nGrupos = 100;
         int nCentros = 5;
         int nHelis = 2;
 
-        // Array amb les llavors que faràs servir per als teus diferents mapes
+        // Factores del experimento
         int[] llavors = {1000, 2023, 3333, 5555, 7777, 8888, 9999, 12345, 67890, 98765};
+        int[] nIteracions = {500, 2000, 5000, 10000};
+        int[] ks = {1, 5, 10};
+        double[] lambdas = {0.01, 0.005, 0.001};
 
+        int numProves = 10; // Réplicas por cada combinación
         int estrategia = DesastresBoard.SOL_GREEDY;
-        int[] nIteracions = {1000, 10000, 100000};
-        int[] ks = {1, 4, 16, 64, 256};
-        double[] lambdas = {1, 0.1, 0.01, 0.001, 0.0001};
 
-        int numProves = 10;
+        // Gestión de archivos
         String carpetaDestino = "results/Experiment_3";
-
-        java.io.File directorio = new java.io.File(carpetaDestino);
+        File directorio = new File(carpetaDestino);
         if (!directorio.exists()) {
             directorio.mkdirs();
         }
 
-        String csvFile = carpetaDestino + "/resultats_totes_llavors.csv";
+        String csvFile = carpetaDestino + "/resultats_grid_search_SA.csv";
+        Locale localeES = new Locale("es", "ES");
 
-        // // a la prova prova p amb parametres k i l hem obtingut una solucio amb heuristica = hs [k][l][p]
-        // double[ks.lenght][lambdas.length][numProves] hs;
-        // // nIteracions [k][l] = num iteracions amb el que hem obtingut millors resultats.
-        // // hs [k][l] ha estat calculat amb aquest valor d'iteracions
-        // int [ks.length][lambdas.length] nIteracions;
-        for (int llavorSeleccionada : llavors) {
+        // Abrimos el recurso fuera de los bucles para no sobreescribir el archivo constantemente
+        try (PrintWriter writer = new PrintWriter(new FileWriter(csvFile))) {
 
-            try (PrintWriter writer = new PrintWriter(new FileWriter(csvFile))) {
-                writer.println("Llavor, k, lambda, nIteracions, Prova_Num, Cost_Inicial, Cost_Final, Temps_ms, Nodes_Expandits");
-                for (int k = 0; k < ks.length; k++) {
+            // Cabecera del CSV (separada por punto y coma para Excel en español)
+            writer.println("Llavor;K;Lambda;Iteracions;Prova_Num;Cost_Inicial;Cost_Final;Temps_ms;Nodes_Expandits");
 
-                    //System.out.println("EXPERIMENT: REINICIS ALEATORIS SOBRE UN MATEIX MAPA");
-                    System.out.println("Llavor seleccionada: " + llavorSeleccionada);
-                    System.out.println("nGrups: " + nGrupos + " | nCentros: " + nCentros);
-                    System.out.println("-------------------------------------------------\n");
+            System.out.println("Iniciant Grid Search de Simulated Annealing...");
+            System.out.println("Total de ejecuciones previstas: " + (llavors.length * ks.length * lambdas.length * nIteracions.length * numProves));
 
-                    for (int l = 0; l < lambdas.length; l++) {
+            for (int llavor : llavors) {
+                System.out.println("\n>>> Treballant amb Llavor: " + llavor);
 
-                        double millorHFinal = Double.MAX_VALUE;
+                for (int kVal : ks) {
+                    for (double lambdaVal : lambdas) {
+                        for (int iter : nIteracions) {
 
-                        System.out.println(">>> Provant valors: k = " + ks[k] + ", lambda = " + lambdas[l]);
+                            System.out.println("    Config: K=" + kVal + " | L=" + lambdaVal + " | It=" + iter);
 
-                        int bestNIter = 0;
-                        for (int i = 0; i < nIteracions.length; i++) {
-                            double mitjanaHFinal = 0;
-                            for (int j = 0; j < numProves; j++) {
+                            for (int p = 1; p <= numProves; p++) {
 
-                                DesastresBoard inicial = new DesastresBoard(nGrupos, nCentros, nHelis, llavorSeleccionada, estrategia);
+                                // Inicialización del problema
+                                DesastresBoard inicial = new DesastresBoard(nGrupos, nCentros, nHelis, llavor, estrategia);
                                 double hInicial = inicial.heuristica1();
 
                                 Problem problem = new Problem(
-                                                              inicial,
-                                                              new DesastresSuccessorFunctionSA(),
-                                                              new DesastresGoalTest(),
-                                                              new DesastresHeuristicFunction()
-                                                              );
+                                        inicial,
+                                        new DesastresSuccessorFunctionSA(),
+                                        new DesastresGoalTest(),
+                                        new DesastresHeuristicFunction()
+                                );
 
-                                SimulatedAnnealingSearch search =  new SimulatedAnnealingSearch(nIteracions[i],100,ks[k],lambdas[l]);
+                                // El constructor suele ser (pasos, stp, k, lambda)
+                                // Usamos stp=100 como tenías en tu código original
+                                SimulatedAnnealingSearch search = new SimulatedAnnealingSearch(iter, 100, kVal, lambdaVal);
 
                                 long startTime = System.currentTimeMillis();
                                 SearchAgent agent = new SearchAgent(problem, search);
@@ -96,26 +82,22 @@ public class Experiment3_main {
                                 String nodesExp = agent.getInstrumentation().getProperty("nodesExpanded");
                                 int nodos = (nodesExp != null) ? Integer.parseInt(nodesExp) : 0;
 
-                                if (j == 0) mitjanaHFinal = hFinal;
-                                else mitjanaHFinal = (mitjanaHFinal * (j - 1) + hFinal) / j;
+                                // Escritura en el CSV
+                                writer.printf(localeES, "%d;%d;%.3f;%d;%d;%.2f;%.2f;%d;%d\n",
+                                        llavor, kVal, lambdaVal, iter, p, hInicial, hFinal, tiempo, nodos);
                             }
-                            if (mitjanaHFinal < millorHFinal) {
-                                millorHFinal = mitjanaHFinal;
-                                bestNIter = nIteracions[i];
-                            }
+                            // Hacemos flush después de cada bloque de parámetros para no perder datos si falla
+                            writer.flush();
                         }
-                        System.out.println("--- MILLOR RESULTAT ( k = " + ks[k] + "lambda = " + lambdas[l] + ") : " + String.format(Locale.US, "%.2f", millorHFinal) + " amb " + bestNIter + "iteracions ---");
-                        System.out.println();
                     }
-
                 }
-
-                System.out.println("¡CSV generat amb èxit a: " + csvFile + "!");
-
-            } catch (Exception e) {
-                System.err.println("S'ha produït un error: " + e.getMessage());
-                e.printStackTrace();
             }
+
+            System.out.println("\n¡CSV generat amb èxit a: " + csvFile + "!");
+
+        } catch (Exception e) {
+            System.err.println("S'ha produït un error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }

@@ -13,6 +13,6 @@ public class DesastresHeuristicFunction2 implements HeuristicFunction {
     @Override
     public double getHeuristicValue(Object n) {
         DesastresBoard board = (DesastresBoard) n;
-        return board.heuristica2(peso);
+        return board.heuristica1() + (peso * board.getMaxTempsArribadaP1());
     }
 }
