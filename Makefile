@@ -30,6 +30,9 @@ exp1: all
 exp2: all
 	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.Experiment2_main
 
+exp3: all
+	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.Experiment3_main
+
 demo: all
 	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.DesastresDemo
 
