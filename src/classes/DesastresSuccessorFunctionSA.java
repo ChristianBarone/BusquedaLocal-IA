@@ -10,6 +10,7 @@ public class DesastresSuccessorFunctionSA implements SuccessorFunction {
 
     private static final int OP_SWAP = 0;
     private static final int OP_MOVE = 1;
+    private static final int OP_RO = 3;
     private final Random rnd = new Random();
 
     @Override
@@ -20,7 +21,7 @@ public class DesastresSuccessorFunctionSA implements SuccessorFunction {
         int nGrupos = board.getNumGrupos();
         int nHelis  = board.getNumHelicopteros();
 
-        int op = rnd.nextInt(2);
+        int op = rnd.nextInt(3);
         DesastresBoard newBoard = board.copy();
         String desc = "NO_OP";
 
@@ -32,7 +33,7 @@ public class DesastresSuccessorFunctionSA implements SuccessorFunction {
             if (newBoard.swap(g1, g2)) {
                 desc = "SWAP " + g1 + " " + g2;
             }
-        } else {
+        } else if (op == OP_MOVE){
             int g = rnd.nextInt(nGrupos);
             int h = rnd.nextInt(nHelis);
             int nViatges = board.getHelicopter(h).getViatges().size();
@@ -41,6 +42,12 @@ public class DesastresSuccessorFunctionSA implements SuccessorFunction {
             if (newBoard.move(g, h, v)) {
                 desc = "MOVE " + g + " -> heli " + h + " v " + v;
             }
+        } else {
+            int h = rnd.nextInt(nHelis);
+            int nViatges = board.getHelicopter(h).getViatges().size();
+            int v = rnd.nextInt(nViatges + 1) - 1;
+            newBoard.reorder(h, v);
+            desc = "REORDER " + h + " viatge " + v;
         }
 
         retVal.add(new Successor(desc, newBoard));
