@@ -51,14 +51,14 @@ public class Experiment3_main {
         // // nIteracions [k][l] = num iteracions amb el que hem obtingut millors resultats.
         // // hs [k][l] ha estat calculat amb aquest valor d'iteracions
         // int [ks.length][lambdas.length] nIteracions;
-        for (int llavorSeleccionada : llavors) {
+        for (int iLlavor = 0; iLlavor < llavors.length; iLlavor++) {
 
             try (PrintWriter writer = new PrintWriter(new FileWriter(csvFile))) {
                 writer.println("Llavor, k, lambda, nIteracions, Prova_Num, Cost_Inicial, Cost_Final, Temps_ms, Nodes_Expandits");
                 for (int k = 0; k < ks.length; k++) {
 
                     //System.out.println("EXPERIMENT: REINICIS ALEATORIS SOBRE UN MATEIX MAPA");
-                    System.out.println("Llavor seleccionada: " + llavorSeleccionada);
+                    System.out.println("Llavor seleccionada: " + llavors[iLlavor]);
                     System.out.println("nGrups: " + nGrupos + " | nCentros: " + nCentros);
                     System.out.println("-------------------------------------------------\n");
 
@@ -73,7 +73,7 @@ public class Experiment3_main {
                             double mitjanaHFinal = 0;
                             for (int j = 0; j < numProves; j++) {
 
-                                DesastresBoard inicial = new DesastresBoard(nGrupos, nCentros, nHelis, llavorSeleccionada, estrategia);
+                                DesastresBoard inicial = new DesastresBoard(nGrupos, nCentros, nHelis, llavors[iLlavor], estrategia);
                                 double hInicial = inicial.heuristica1();
 
                                 Problem problem = new Problem(
@@ -104,7 +104,7 @@ public class Experiment3_main {
                                 bestNIter = nIteracions[i];
                             }
                         }
-                        System.out.println("--- MILLOR RESULTAT ( k = " + ks[k] + "lambda = " + lambdas[l] + ") : " + String.format(Locale.US, "%.2f", millorHFinal) + " amb " + bestNIter + "iteracions ---");
+                        System.out.println("--- MILLOR RESULTAT ( k = " + ks[k] + "lambda = " + lambdas[l] + ") : " + String.format(Locale.US, "%.2f", millorHFinal) + " amb " + bestNIter + " iteracions ---");
                         System.out.println();
                     }
 

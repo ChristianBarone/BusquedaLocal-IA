@@ -45,7 +45,7 @@ public class DesastresSuccessorFunctionSA implements SuccessorFunction {
         } else {
             int h = rnd.nextInt(nHelis);
             int nViatges = board.getHelicopter(h).getViatges().size();
-            int v = rnd.nextInt(nViatges + 1) - 1;
+            int v = rnd.nextInt(nViatges);
             newBoard.reorder(h, v);
             desc = "REORDER " + h + " viatge " + v;
         }
