@@ -13,7 +13,7 @@ public class DesastresSuccessorFunctionHC implements SuccessorFunction {
 
     // Constructor per defecte: tots els operadors activats (compatibilitat enrere)
     public DesastresSuccessorFunctionHC() {
-        this(true, true, false);  // comportament original: swap+move
+        this(true, true, true);  // comportament original: swap+move
     }
 
     public DesastresSuccessorFunctionHC(boolean usaSwap, boolean usaMove, boolean usaReorder) {

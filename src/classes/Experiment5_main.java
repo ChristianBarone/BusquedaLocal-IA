@@ -38,7 +38,7 @@ public class Experiment5_main {
         System.out.printf("Centres fix: %d | Helis/centre: %d%n", CENTROS_FIX, N_HELIS_CENTRO);
         System.out.println("======================================================\n");
 
-        try (PrintWriter w = new PrintWriter(new FileWriter(
+        /**try (PrintWriter w = new PrintWriter(new FileWriter(
                 carpeta + "/Resultats_Experiment5A_Grups.csv"))) {
 
             w.println("SubExp,nGrupos,nCentros,Llavor,Cost_Inicial,Cost_Final,Temps_ms,Nodes_Expandits");
@@ -79,7 +79,7 @@ public class Experiment5_main {
                         sumHIni/n, sumHFin/n, sumTemps/n, sumNodes/n);
             }
         } catch (Exception e) { e.printStackTrace(); }
-
+**/
         // ── Sub-experiment B: augment de centres ────────────────────
         System.out.println("EXPERIMENT 5B: ESCALAT PEL NOMBRE DE CENTRES (HC)");
         System.out.printf("Grups fix: %d | Helis/centre: %d%n", GRUPS_FIX, N_HELIS_CENTRO);
