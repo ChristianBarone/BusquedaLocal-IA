@@ -20,7 +20,7 @@ $(OUT_DIR):
 compile: $(SOURCES)
 	$(JC) $(JFLAGS) $(SOURCES)
 
-run-all_exp: exp1 exp2 exp3 exp4 exp5 exp6 exp7
+run-all_exp: all exp1 exp2 exp3 exp4 exp5 exp6 exp7
 # Run the main class
 run: all
 	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.Main
@@ -57,4 +57,4 @@ doc:
 clean:
 	rm -rf $(OUT_DIR)
 
-.PHONY: all compile run doc clean
+.PHONY: all compile run run-all_exp exp1 exp2 exp3 exp4 exp5 exp6 exp7 demo doc clean
