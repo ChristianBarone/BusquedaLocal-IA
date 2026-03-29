@@ -24,6 +24,12 @@ compile: $(SOURCES)
 run: all
 	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.Main
 
+exp1: all
+	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.Experiment1_main
+
+exp2: all
+	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.Experiment2_main
+
 demo: all
 	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.DesastresDemo
 
