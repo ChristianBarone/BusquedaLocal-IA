@@ -1,5 +1,6 @@
 package classes;
 
+import aima.search.framework.HeuristicFunction;
 import aima.search.framework.Problem;
 import aima.search.framework.SearchAgent;
 import aima.search.informed.HillClimbingSearch;
@@ -52,7 +53,7 @@ public class Main {
             peso = sc.nextDouble();
         }
 
-        Object heuristicaFn = (optH == 1)
+        HeuristicFunction heuristicaFn = (optH == 1)
                 ? new DesastresHeuristicFunction()
                 : new DesastresHeuristicFunction2(peso);
 
@@ -65,7 +66,7 @@ public class Main {
 
         int    iterTotals  = 10000;
         int    iterPerTemp = 1000;
-        double kSA         = 500.0;
+        int  kSA         = 500;
         double lambdaSA    = 0.0001;
 
         if (optAlg == 2) {
@@ -79,7 +80,7 @@ public class Main {
 
             System.out.print("Paràmetre k [500.0]: ");
             s = sc.next();
-            if (!s.equals("")) kSA = Double.parseDouble(s);
+            if (!s.equals("")) kSA = Integer.parseInt(s);
 
             System.out.print("Paràmetre lambda [0.0001]: ");
             s = sc.next();
@@ -99,16 +100,23 @@ public class Main {
 
         System.out.printf("Cost inicial (H%d): %.2f%n", optH, hInicial);
 
-        Object successorFn = (optAlg == 1)
-                ? new DesastresSuccessorFunctionHC()
-                : new DesastresSuccessorFunctionSA();
+        Problem problem;
+       if(optAlg == 1) {
+           problem = new Problem(
+                   inicial,
+                   new DesastresSuccessorFunctionHC(),
+                   new DesastresGoalTest(),
+                   heuristicaFn
+           );
+       } else {
 
-        Problem problem = new Problem(
-                inicial,
-                successorFn,
-                new DesastresGoalTest(),
-                heuristicaFn
-        );
+           problem = new Problem(
+                   inicial,
+                   new DesastresSuccessorFunctionSA(),
+                   new DesastresGoalTest(),
+                   heuristicaFn
+           );
+       }
 
         // ── Execució ─────────────────────────────────────────
         System.out.println("Executant " + (optAlg == 1 ? "Hill Climbing" : "Simulated Annealing") + "...");

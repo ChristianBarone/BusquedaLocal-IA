@@ -20,6 +20,7 @@ $(OUT_DIR):
 compile: $(SOURCES)
 	$(JC) $(JFLAGS) $(SOURCES)
 
+run-all_exp: exp1 exp2 exp3 exp4 exp5 exp6 exp7
 # Run the main class
 run: all
 	java -cp out:lib/AIMA.jar:lib/Desastres.jar classes.Main
