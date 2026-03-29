@@ -104,7 +104,7 @@ public class Experiment3_main {
                                 bestNIter = nIteracions[i];
                             }
                         }
-                        System.out.println("--- MILLOR RESULTAT ( k = " + ks[k] + "lambda = " + lambdas[l] + ") : " + String.format(Locale.US, "%.2f", millorHFinal) + " amb " + bestNIter + " iteracions ---");
+                        System.out.println("--- MILLOR RESULTAT ( k = " + ks[k] + " lambda = " + lambdas[l] + ") : " + String.format(Locale.US, "%.2f", millorHFinal) + " amb " + bestNIter + " iteracions ---");
                         System.out.println();
                     }
 
