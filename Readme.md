@@ -4,6 +4,18 @@ Implementació de cerca local (Hill Climbing i Simulated Annealing) aplicada
 al problema d'assignació d'helicòpters per al rescat de grups en situació
 d'emergència. Pràctica de l'assignatura d'Intel·ligència Artificial.
 
+## El Problema
+Donat un conjunt de G grups a rescatar pels quals es disposa de les seves coordenades (x,y) de localització, el nombre de persones del grup i la seva prioritat de rescat, i C centres de rescat amb H helicòpters cadascun, volem obtenir, per a cada helicòpter, una llista de les sortides de rescat que realitza i quins grups recull en cada sortida.
+
+Per obtenir i avaluar la solució farem servir els següents criteris i restriccions:
+- Una solució ha de rescatar tots els grups.
+- Un helicòpter haurà de rescatar grups complets.
+- En una sortida, un helicòpter no podrà rescatar més de 3 grups.
+
+Les solucions hauran de minimitzar un dels següents criteris segons l'experiment:
+1. Suma de tots els temps emprats pels helicòpters per rescatar tots els grups (no considerem que tot es fa en paral·lel).
+2. Suma de tots els temps emprats pels helicòpters per rescatar tots els grups (idèntic que abans) però minimitzant a més el temps que es triga a rescatar tots els grups de prioritat 1, és a dir, minimitzar també el temps des de l'inici del rescat fins que l'últim grup de prioritat 1 arriba a un centre de rescat.
+
 ## Requisits
 
 - **Java JDK** 11 o superior
